@@ -11,7 +11,9 @@ is the total error in km, so lower is better.
 - **Geo quiz · easy** shows the city and its country.
 - **Geo quiz · hard** shows only the city, and hides the names on the map.
 
-<!-- screenshot -->
+![A round: find Amsterdam](assets/round.png)
+
+![The reveal: 28 km off](assets/reveal.png)
 
 ## Install
 
