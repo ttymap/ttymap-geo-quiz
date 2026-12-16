@@ -28,6 +28,8 @@ require("ttymap.pack").setup({
 })
 ```
 
+v2.0.0 needs a ttymap newer than v0.9.0; with v0.9.0, use `v1.0.0`.
+
 Your declaration replaces ttymap's default one and is recorded in your
 `pack-lock.json`. See ttymap's
 [configuration guide](https://github.com/Kohei-Wada/ttymap/blob/main/docs/configuration.md#choosing-plugins).
