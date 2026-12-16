@@ -24,7 +24,7 @@ To choose your plugins, declare this repository in your `init.lua`:
 
 ```lua
 require("ttymap.pack").setup({
-    { "ttymap/ttymap-geo-quiz", version = "v1.0.0", plugins = { "geo_quiz" } },
+    { "ttymap/ttymap-geo-quiz", version = "v2.0.0", plugins = { "geo_quiz" } },
 })
 ```
 
@@ -32,7 +32,7 @@ Your declaration replaces ttymap's default one and is recorded in your
 `pack-lock.json`. See ttymap's
 [configuration guide](https://github.com/Kohei-Wada/ttymap/blob/main/docs/configuration.md#choosing-plugins).
 
-The plugin uses ttymap's `ttymap.window`, `ttymap.animation` and
+The plugin uses ttymap's `ttymap.window`, `ttymap.map` and
 `ttymap.cities` libraries.
 
 ## Keys
