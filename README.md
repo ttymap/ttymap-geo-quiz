@@ -17,9 +17,16 @@ is the total error in km, so lower is better.
 
 ## Install
 
-ttymap fetches its own copy of geo_quiz by default, so there is nothing to
-do. This repository is where the plugin will live once ttymap's plugins move
-out of its main repository.
+ttymap fetches this plugin by default, at the tag it names, so there is
+nothing to do; ttymap 0.13.0 and earlier ship their own copy.
+
+To turn it off, declare it disabled in your `init.lua`:
+
+```lua
+require("ttymap.pack").setup({
+    { "ttymap/ttymap-geo-quiz", enabled = false },
+})
+```
 
 Versions:
 
