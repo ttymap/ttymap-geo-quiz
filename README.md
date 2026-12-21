@@ -17,24 +17,15 @@ is the total error in km, so lower is better.
 
 ## Install
 
-ttymap after v0.9.0 fetches this plugin by default, so there is nothing to do.
-Up to v0.9.0 it comes with ttymap itself.
+ttymap fetches its own copy of geo_quiz by default, so there is nothing to
+do. This repository is where the plugin will live once ttymap's plugins move
+out of its main repository.
 
-To choose your plugins, declare this repository in your `init.lua`:
+Versions:
 
-```lua
-require("ttymap.pack").setup({
-    { "ttymap/ttymap-geo-quiz", version = "v2.1.0", plugins = { "geo_quiz" } },
-})
-```
-
-v2.0.0 and later need a ttymap newer than v0.9.0; with v0.9.0, use `v1.0.0`.
-From v2.1.0 the plugin brings its own cities, as ttymap no longer has
-`ttymap.cities`.
-
-Your declaration replaces ttymap's default one and is recorded in your
-`pack-lock.json`. See ttymap's
-[configuration guide](https://github.com/Kohei-Wada/ttymap/blob/main/docs/configuration.md#choosing-plugins).
+- v2.1.0 keeps its own list of cities and needs ttymap v0.10.0 or later.
+- v2.0.0 needs `ttymap.cities`, which ttymap v0.10.0 removed; use v2.1.0.
+- v1.0.0 is for ttymap v0.9.0.
 
 The plugin uses ttymap's `ttymap.window` and `ttymap.map`, and keeps its
 own list of cities.
