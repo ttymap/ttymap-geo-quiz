@@ -6,9 +6,7 @@ local function start(mode)
     t.keys(":", "Geo quiz · " .. mode, "Enter")
 end
 
-local function has(text)
-    return t.screen():find(text, 1, true) ~= nil
-end
+local function has(text) return t.screen():find(text, 1, true) ~= nil end
 
 describe("geo quiz", function()
     it("asks for a city and its country in easy mode", function()

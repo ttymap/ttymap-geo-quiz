@@ -22,7 +22,7 @@
 -- than a popup.
 
 local window = require "ttymap.window"
-local CITIES  = require "plugin.geo_quiz.cities"
+local CITIES = require "plugin.geo_quiz.cities"
 
 -- Seconds per round, on the monotonic clock.
 local TIME_LIMIT_SECONDS = 30
@@ -35,7 +35,7 @@ local function distance_km(a, b)
     local lat2 = math.rad(b.lat)
     local dlat = lat2 - lat1
     local dlon = math.rad(b.lon - a.lon)
-    local h = math.sin(dlat / 2)^2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2)^2
+    local h = math.sin(dlat / 2) ^ 2 + math.cos(lat1) * math.cos(lat2) * math.sin(dlon / 2) ^ 2
     return 2 * R * math.asin(math.min(1, math.sqrt(h)))
 end
 
@@ -50,8 +50,11 @@ local function reveal_view(p1, p2)
         dlon = dlon + 360
     end
     local mid_lon = p1.lon + dlon / 2
-    if mid_lon > 180 then mid_lon = mid_lon - 360
-    elseif mid_lon < -180 then mid_lon = mid_lon + 360 end
+    if mid_lon > 180 then
+        mid_lon = mid_lon - 360
+    elseif mid_lon < -180 then
+        mid_lon = mid_lon + 360
+    end
     local mid_lat = (p1.lat + p2.lat) / 2
 
     local span_lon = math.abs(dlon)
@@ -62,35 +65,37 @@ local function reveal_view(p1, p2)
     --   span ≈ 10° → zoom 5 (regional)
     --   span ≈ 90° → zoom 2 (continental)
     local zoom = math.floor(8.5 - math.log(span) / math.log(2))
-    if zoom < 1 then zoom = 1 elseif zoom > 10 then zoom = 10 end
+    if zoom < 1 then
+        zoom = 1
+    elseif zoom > 10 then
+        zoom = 10
+    end
     return mid_lon, mid_lat, zoom
 end
 
 local state = {
-    difficulty   = "easy",      -- "easy" | "hard"
-    target       = nil,         -- { lon, lat, name, country }
-    deadline     = 0,           -- ttymap.now() at which the round ends
-    submitted    = false,
-    result       = nil,         -- { distance_km, seconds_used, guess }
-    total_km     = 0,
-    rounds       = 0,
-    w            = nil,
+    difficulty = "easy", -- "easy" | "hard"
+    target = nil, -- { lon, lat, name, country }
+    deadline = 0, -- ttymap.now() at which the round ends
+    submitted = false,
+    result = nil, -- { distance_km, seconds_used, guess }
+    total_km = 0,
+    rounds = 0,
+    w = nil,
 }
-local tick_handle = nil  -- on_tick subscription while a session is active
+local tick_handle = nil -- on_tick subscription while a session is active
 
-local function pick_target()
-    return CITIES[math.random(#CITIES)]
-end
+local function pick_target() return CITIES[math.random(#CITIES)] end
 
 local function start_round()
-    state.target       = pick_target()
-    state.deadline     = now() + TIME_LIMIT_SECONDS
-    state.submitted    = false
-    state.result       = nil
+    state.target = pick_target()
+    state.deadline = now() + TIME_LIMIT_SECONDS
+    state.submitted = false
+    state.result = nil
     -- Snap to a world view — every round starts from the same
     -- vantage point so the puzzle is about navigation, not where
     -- the camera happened to be.
-    ttymap.map.set_camera{ lon = 0, lat = 20, zoom = 1 }
+    ttymap.map.set_camera { lon = 0, lat = 20, zoom = 1 }
 end
 
 local function close_card()
@@ -115,16 +120,16 @@ local function submit()
     local guess = { lon = cam.lon, lat = cam.lat }
     local d = distance_km(guess, state.target)
     state.result = {
-        distance_km  = d,
+        distance_km = d,
         seconds_used = TIME_LIMIT_SECONDS - math.max(state.deadline - now(), 0),
-        guess        = guess,
+        guess = guess,
     }
     state.total_km = state.total_km + d
-    state.rounds   = state.rounds + 1
+    state.rounds = state.rounds + 1
     -- Reveal: fly to a view that frames both the target and the
     -- guess so the error is visible at a glance.
     local mid_lon, mid_lat, zoom = reveal_view(guess, state.target)
-    ttymap.map.fly{ lon = mid_lon, lat = mid_lat, zoom = zoom }
+    ttymap.map.fly { lon = mid_lon, lat = mid_lat, zoom = zoom }
 end
 
 -- Per-frame work runs only while a session is active (subscribed in
@@ -154,16 +159,12 @@ local function on_tick(frame)
     end
 
     -- Live round — tick the timer; auto-submit at zero.
-    if now() >= state.deadline then
-        submit()
-    end
+    if now() >= state.deadline then submit() end
 end
 
 local function build_lines()
     local t = state.target
-    if not t then
-        return { { { text = "Press Enter to start", style = "muted" } } }
-    end
+    if not t then return { { { text = "Press Enter to start", style = "muted" } } } end
 
     if state.submitted and state.result then
         local r = state.result
@@ -173,19 +174,31 @@ local function build_lines()
             { { text = "Result", style = "accent" } },
             { { text = "" } },
             { { text = string.format("Target:    %s", target_label), style = "body" } },
-            { { text = string.format("Distance:  %d km",
-                math.floor(r.distance_km + 0.5)), style = "accent_alt" } },
-            { { text = string.format("Time used: %.1f s",
-                r.seconds_used), style = "muted" } },
+            {
+                {
+                    text = string.format("Distance:  %d km", math.floor(r.distance_km + 0.5)),
+                    style = "accent_alt",
+                },
+            },
+            { { text = string.format("Time used: %.1f s", r.seconds_used), style = "muted" } },
             { { text = "" } },
-            { { text = string.format("Total: %d km / %d round%s",
-                math.floor(state.total_km + 0.5), state.rounds,
-                state.rounds == 1 and "" or "s"), style = "muted" } },
-            { { text = string.format("Avg:   %d km / round",
-                math.floor(avg + 0.5)), style = "muted" } },
+            {
+                {
+                    text = string.format(
+                        "Total: %d km / %d round%s",
+                        math.floor(state.total_km + 0.5),
+                        state.rounds,
+                        state.rounds == 1 and "" or "s"
+                    ),
+                    style = "muted",
+                },
+            },
+            {
+                { text = string.format("Avg:   %d km / round", math.floor(avg + 0.5)), style = "muted" },
+            },
             { { text = "" } },
-            { { text = "Enter: next round",  style = "muted" } },
-            { { text = "q / Esc: quit",      style = "muted" } },
+            { { text = "Enter: next round", style = "muted" } },
+            { { text = "q / Esc: quit", style = "muted" } },
         }
     end
 
@@ -194,22 +207,22 @@ local function build_lines()
     local timer_style = (seconds <= 5) and "accent" or "body"
     local mode_label = (state.difficulty == "hard") and "HARD" or "easy"
     local lines = {
-        { { text = "Find this city",   style = "muted" },
-          { text = " · ",               style = "muted" },
-          { text = mode_label,          style = "accent_alt" } },
+        {
+            { text = "Find this city", style = "muted" },
+            { text = " · ", style = "muted" },
+            { text = mode_label, style = "accent_alt" },
+        },
         { { text = "" } },
         { { text = t.name, style = "accent" } },
     }
     -- Easy mode shows the country as a soft hint; hard hides it.
-    if state.difficulty == "easy" then
-        table.insert(lines, { { text = t.country, style = "muted" } })
-    end
+    if state.difficulty == "easy" then table.insert(lines, { { text = t.country, style = "muted" } }) end
     table.insert(lines, { { text = "" } })
     table.insert(lines, { { text = string.format("Time: %d s", seconds), style = timer_style } })
     table.insert(lines, { { text = "" } })
     table.insert(lines, { { text = "Pan / zoom to position the centre.", style = "muted" } })
-    table.insert(lines, { { text = "Enter: lock your guess",             style = "muted" } })
-    table.insert(lines, { { text = "q / Esc: quit",                      style = "muted" } })
+    table.insert(lines, { { text = "Enter: lock your guess", style = "muted" } })
+    table.insert(lines, { { text = "q / Esc: quit", style = "muted" } })
     return lines
 end
 
@@ -220,10 +233,10 @@ local function open_card()
         name = "geo_quiz",
         keys = {
             { key = "hjkl / arrows / mouse", label = "pan" },
-            { key = "Enter",                 label = "lock / next" },
-            { key = "q / Esc",               label = "quit" },
+            { key = "Enter", label = "lock / next" },
+            { key = "q / Esc", label = "quit" },
         },
-        render     = build_lines,
+        render = build_lines,
         handle_key = function(key)
             if window.is_close_key(key) then
                 close_card()
@@ -254,8 +267,8 @@ local function start_session(difficulty)
         return
     end
     state.difficulty = difficulty
-    state.total_km   = 0
-    state.rounds     = 0
+    state.total_km = 0
+    state.rounds = 0
     -- Hard mode hides tile-rendered text labels for the whole
     -- session — without that the country / city names baked into
     -- the map make every guess trivial. close_card() restores them
@@ -266,11 +279,11 @@ local function start_session(difficulty)
 end
 
 ttymap.register_palette_command({
-    label  = "Geo quiz · easy",
+    label = "Geo quiz · easy",
     invoke = function() start_session("easy") end,
 })
 
 ttymap.register_palette_command({
-    label  = "Geo quiz · hard",
+    label = "Geo quiz · hard",
     invoke = function() start_session("hard") end,
 })
