@@ -75,10 +75,12 @@ end
 
 local state = {
     difficulty = "easy", -- "easy" | "hard"
-    target = nil, -- { lon, lat, name, country }
+    ---@type { lon: number, lat: number, name: string, country: string }?
+    target = nil,
     deadline = 0, -- ttymap.now() at which the round ends
     submitted = false,
-    result = nil, -- { distance_km, seconds_used, guess }
+    ---@type { distance_km: number, seconds_used: number, guess: { lon: number, lat: number } }?
+    result = nil,
     total_km = 0,
     rounds = 0,
     w = nil,
@@ -135,12 +137,12 @@ end
 -- Per-frame work runs only while a session is active (subscribed in
 -- `open_card`, removed in `close_card`).
 local function on_tick(frame)
-    if not state.target then return end
+    local t = state.target
+    if not t then return end
 
     -- Reveal painting. Pre-submit nothing is drawn — that would
     -- defeat the puzzle.
     if state.submitted then
-        local t = state.target
         frame:point(t.lon, t.lat, "◎", "accent")
         frame:label(t.lon, t.lat, t.name, "accent")
         if state.result and state.result.guess then
@@ -166,8 +168,8 @@ local function build_lines()
     local t = state.target
     if not t then return { { { text = "Press Enter to start", style = "muted" } } } end
 
-    if state.submitted and state.result then
-        local r = state.result
+    local r = state.result
+    if state.submitted and r then
         local avg = state.total_km / state.rounds
         local target_label = string.format("%s, %s", t.name, t.country)
         return {
