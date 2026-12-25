@@ -1,14 +1,14 @@
 local t = require "ttymap.test"
 
 local function start(mode)
-    math.random = function() return 1 end -- the first city: Tokyo
+    -- The first city, Tokyo: the stand-in replaces Lua's own on purpose.
+    ---@diagnostic disable-next-line: duplicate-set-field
+    math.random = function() return 1 end -- luacheck: ignore 122
     require "plugin.geo_quiz"
     t.keys(":", "Geo quiz · " .. mode, "Enter")
 end
 
-local function has(text)
-    return t.screen():find(text, 1, true) ~= nil
-end
+local function has(text) return t.screen():find(text, 1, true) ~= nil end
 
 describe("geo quiz", function()
     it("asks for a city and its country in easy mode", function()
