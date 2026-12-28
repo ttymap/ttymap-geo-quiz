@@ -281,11 +281,13 @@ local function start_session(difficulty)
 end
 
 ttymap.register_palette_command({
+    id = "geo_quiz_easy",
     label = "Geo quiz · easy",
     invoke = function() start_session("easy") end,
 })
 
 ttymap.register_palette_command({
+    id = "geo_quiz_hard",
     label = "Geo quiz · hard",
     invoke = function() start_session("hard") end,
 })
