@@ -30,6 +30,8 @@ require("ttymap.pack").setup({
 
 Versions:
 
+- v2.2.0 gives its commands ids, so a key can be bound to them, and needs
+  ttymap v0.10.0 or later.
 - v2.1.0 keeps its own list of cities and needs ttymap v0.10.0 or later.
 - v2.0.0 needs `ttymap.cities`, which ttymap v0.10.0 removed; use v2.1.0.
 - v1.0.0 is for ttymap v0.9.0.
@@ -48,6 +50,14 @@ Open the palette with `:` and run **Geo quiz · easy** or **Geo quiz · hard**.
 | `q`, `Esc` | quit |
 
 Running the palette command again while the quiz is open closes it.
+
+The commands have no keys of their own. To start one with a key, bind it
+to its id, `geo_quiz_easy` or `geo_quiz_hard`, in your `init.lua`:
+
+```lua
+ttymap.keymap.set("geo_quiz_easy", "y")
+ttymap.keymap.set("geo_quiz_hard", "Y")
+```
 
 ## License
 
